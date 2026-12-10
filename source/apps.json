@@ -1,0 +1,32 @@
+{
+  "name": "PhoneDeck",
+  "identifier": "dev.phonedeck.source",
+  "subtitle": "Mirror and control your iPhone from Windows",
+  "description": "PhoneDeck WebDriverAgent runner. Start it from the PhoneDeck Windows app.",
+  "iconURL": "https://raw.githubusercontent.com/Jeev1028/PhoneDeck/main/source/icon.png",
+  "website": "https://github.com/Jeev1028/PhoneDeck",
+  "tintColor": "#4AA3FF",
+  "apps": [
+    {
+      "name": "PhoneDeck Runner",
+      "bundleIdentifier": "com.facebook.WebDriverAgentRunner.xctrunner",
+      "developerName": "PhoneDeck",
+      "subtitle": "WDA runner for PhoneDeck",
+      "localizedDescription": "The control and video backend for PhoneDeck on Windows. It cannot be started by tapping the icon: launch it from the PhoneDeck Windows app over USB.",
+      "iconURL": "https://raw.githubusercontent.com/Jeev1028/PhoneDeck/main/source/icon.png",
+      "tintColor": "#4AA3FF",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-10",
+          "downloadURL": "https://github.com/Jeev1028/PhoneDeck/releases/download/v0.1.1/PhoneDeckRunner.ipa",
+          "size": 6268980,
+          "minOSVersion": "13.0"
+        }
+      ],
+      "appPermissions": { "entitlements": [], "privacy": {} }
+    }
+  ],
+  "news": []
+}
