@@ -1,0 +1,8 @@
+node_modules/
+windows/dist/
+windows/resources/
+windows/build-pmd3/
+ios/build/
+ios/PhoneDeck.xcodeproj/
+__pycache__/
+*.pyc

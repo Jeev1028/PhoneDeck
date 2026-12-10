@@ -1,0 +1,51 @@
+diff --git a/WebDriverAgentLib/Routing/FBHTTPServer.m b/WebDriverAgentLib/Routing/FBHTTPServer.m
+index 767e7fc..a0b9493 100644
+--- a/WebDriverAgentLib/Routing/FBHTTPServer.m
++++ b/WebDriverAgentLib/Routing/FBHTTPServer.m
+@@ -657,6 +657,23 @@ static const int64_t FBStaleConnectionSweepIntervalSec = 10;
+   NSURLComponents *requestTarget = [NSURLComponents componentsWithString:pathAndQuery];
+   NSString *path = requestTarget.path ?: pathAndQuery;
+ 
++  // PhoneDeck: when PHONEDECK_TOKEN is set, every request must carry ?pdtoken=<token>.
++  NSString *pdToken = NSProcessInfo.processInfo.environment[@"PHONEDECK_TOKEN"];
++  if (pdToken.length > 0) {
++    BOOL pdOK = NO;
++    for (NSURLQueryItem *item in requestTarget.queryItems) {
++      if ([item.name isEqualToString:@"pdtoken"] && [item.value isEqualToString:pdToken]) { pdOK = YES; break; }
++    }
++    if (!pdOK) {
++      RouteResponse *denied = [RouteResponse new];
++      denied.statusCode = (HTTPStatusCode)401;
++      [self applyDefaultHeadersToResponse:denied];
++      [denied respondWithString:@"{\"value\":{\"error\":\"unauthorized\",\"message\":\"PhoneDeck token required\"}}"];
++      [self writeResponse:denied toClient:client thenCloseConnection:YES];
++      return;
++    }
++  }
++
+   for (FBHTTPRoute *route in self.routes) {
+     if (![route.verb isEqualToString:method]) {
+       continue;
+diff --git a/WebDriverAgentLib/Utilities/FBMjpegServer.m b/WebDriverAgentLib/Utilities/FBMjpegServer.m
+index 0b4a67f..8611bb7 100644
+--- a/WebDriverAgentLib/Utilities/FBMjpegServer.m
++++ b/WebDriverAgentLib/Utilities/FBMjpegServer.m
+@@ -207,6 +207,18 @@ static NSUInteger FBNormalizedMjpegFramerate(NSUInteger framerate)
+     }
+   }
+ 
++  // PhoneDeck: require the token in the request line (GET /?pdtoken=<token>) when configured.
++  NSString *pdToken = NSProcessInfo.processInfo.environment[@"PHONEDECK_TOKEN"];
++  if (pdToken.length > 0) {
++    NSString *req = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] ?: @"";
++    if ([req rangeOfString:[NSString stringWithFormat:@"pdtoken=%@", pdToken]].location == NSNotFound) {
++      [self.socket writeData:(id)[@"HTTP/1.0 401 Unauthorized
++
++" dataUsingEncoding:NSUTF8StringEncoding] toClient:client];
++      return;
++    }
++  }
++
+   [FBLogger log:@"Starting screenshots broadcast for the client"];
+   NSString *streamHeader = [NSString stringWithFormat:@"HTTP/1.0 200 OK\r\nServer: %@\r\nConnection: close\r\nMax-Age: 0\r\nExpires: 0\r\nCache-Control: no-cache, private\r\nPragma: no-cache\r\nContent-Type: multipart/x-mixed-replace; boundary=--BoundaryString\r\n\r\n", SERVER_NAME];
+   [self.socket writeData:(id)[streamHeader dataUsingEncoding:NSUTF8StringEncoding] toClient:client];

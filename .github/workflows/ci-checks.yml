@@ -1,0 +1,10 @@
+name: ci-checks
+on: { push: {}, pull_request: {} }
+jobs:
+  yaml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install yamllint==1.35.1
+          yamllint -d '{extends: relaxed, rules: {line-length: disable}}' .github/workflows ios/project.yml

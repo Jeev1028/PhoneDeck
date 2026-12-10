@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>PhoneDeck</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src http://127.0.0.1:* data:; style-src 'self'; script-src 'self'">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<aside id="side">
+  <h1>PhoneDeck</h1>
+  <div id="env" class="note"></div>
+  <label>Connection <select id="mode"><option value="usb">USB</option><option value="wifi">Wi-Fi</option><option value="tailscale">Tailscale</option></select></label>
+  <section id="usbBox"><button id="refresh">Refresh USB devices</button><ul id="devs"></ul>
+    <button id="startWda">Start WDA session</button> <button id="stopWda">Stop</button> <button id="stopTun" title="Stops the admin tunneld (UAC)">Stop tunnel</button></section>
+  <section id="netBox"><input id="host" list="hosts" placeholder="192.168.x.x or 100.x.x.x"><datalist id="hosts"></datalist>
+    <button id="test">Test connection</button> <button id="saveHost">Save host</button></section>
+  <button id="connect" class="primary">Connect</button>
+  <button id="settingsBtn">Settings</button>
+  <div id="msg" role="status"></div>
+  <details><summary>Log</summary><pre id="log"></pre></details>
+</aside>
+<main>
+  <div id="bar">
+    <button data-a="home" title="Home">Home</button><button data-a="switcher" title="App switcher">Apps</button><button data-a="lock" title="Lock">Lock</button>
+    <button data-a="volUp" title="Volume up">Vol+</button><button data-a="volDown" title="Volume down">Vol-</button>
+    <button data-a="shot" title="Save screenshot to Pictures">Shot</button><button data-a="rotate" title="Rotate">Rotate</button><button data-a="paste" title="Type the Windows clipboard on the device">Paste</button>
+    <label>Quality <input id="q" type="range" min="10" max="100" value="50" title="Resolution %"></label>
+    <label><input id="dbg" type="checkbox"> Calibrate</label>
+    <span id="stats">-</span>
+  </div>
+  <div id="stage"><img id="video" alt="device screen" draggable="false"><canvas id="ov"></canvas><div id="banner"></div></div>
+</main>
+<dialog id="dlg"><form method="dialog" id="form">
+  <h2>Settings</h2>
+  <label>Mode <select name="mode"><option value="usb">USB</option><option value="wifi">Wi-Fi</option><option value="tailscale">Tailscale</option></select></label>
+  <label>WDA port <input name="port" type="number"></label><label>MJPEG port <input name="mjpegPort" type="number"></label>
+  <label>Token / PIN <input name="token" placeholder="required for Wi-Fi / Tailscale"></label>
+  <label>FPS cap <input name="fps" type="number" min="1" max="60"></label>
+  <label>JPEG quality % <input name="quality" type="number" min="5" max="100"></label>
+  <label>iOS 17+ tunnel <select name="tunnelMode"><option value="tunneld">tunneld (admin prompt)</option><option value="userspace">userspace (no admin, experimental)</option></select></label>
+  <label>Runner bundle id (blank = auto) <input name="bundleId"></label>
+  <label>Right-click <select name="rightClick"><option value="back">Back (edge swipe)</option><option value="home">Home</option></select></label>
+  <label>Calibration offset X/Y (pt) <input name="ox" type="number" step="0.5"><input name="oy" type="number" step="0.5"></label>
+  <div id="serr" class="err"></div>
+  <menu><button value="cancel">Cancel</button><button id="save" value="ok">Save</button></menu>
+</form></dialog>
+<script src="../lib/mapping.js"></script><script src="../lib/gestures.js"></script><script src="renderer.js"></script>
+</body></html>

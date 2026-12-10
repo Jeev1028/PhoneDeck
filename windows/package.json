@@ -1,0 +1,28 @@
+{
+  "name": "phonedeck",
+  "version": "0.1.0",
+  "description": "Mirror and control an iPhone/iPad from Windows",
+  "main": "src/main.js",
+  "author": "PhoneDeck",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "lint": "eslint src test",
+    "dist": "electron-builder --win nsis zip --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "eslint": "9.17.0",
+    "globals": "15.14.0"
+  },
+  "build": {
+    "appId": "dev.phonedeck.app",
+    "productName": "PhoneDeck",
+    "files": ["src/**/*", "package.json"],
+    "extraResources": [{ "from": "resources/pmd3", "to": "pmd3" }],
+    "win": { "target": ["nsis", "zip"], "artifactName": "PhoneDeck-${version}-${target}.${ext}" },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true }
+  }
+}

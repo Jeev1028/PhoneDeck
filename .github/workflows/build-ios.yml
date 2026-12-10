@@ -1,0 +1,21 @@
+name: build-ios
+on:
+  push: { branches: [main], paths: ['ios/**', '.github/workflows/build-ios.yml'] }
+  pull_request: { paths: ['ios/**', '.github/workflows/build-ios.yml'] }
+  workflow_call:
+  workflow_dispatch:
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen 2.42.0 (pinned)
+        run: |
+          curl -fsSL -o /tmp/xg.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.42.0/xcodegen.zip
+          unzip -q /tmp/xg.zip -d /tmp/xg && echo /tmp/xg/xcodegen/bin >> "$GITHUB_PATH"
+          /tmp/xg/xcodegen/bin/xcodegen --version
+      - name: Build unsigned IPAs
+        run: ios/scripts/build-ios.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: ios-ipas, path: ios/build/out/*.ipa, if-no-files-found: error }

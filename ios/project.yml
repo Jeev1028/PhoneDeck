@@ -1,0 +1,22 @@
+name: PhoneDeck
+options:
+  bundleIdPrefix: dev.phonedeck
+  deploymentTarget: { iOS: "15.0" }
+targets:
+  PhoneDeck:
+    type: application
+    platform: iOS
+    sources: [PhoneDeck]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.phonedeck.host
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.9"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: PhoneDeck
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "PhoneDeck shows this device's addresses and checks the local WebDriverAgent."
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
