@@ -98,7 +98,7 @@ async function connect() {
   want = true;
   if (!r.ok) { connected = false; msg(r.error, true); banner(r.error); return false; }
   winSize = { w: r.window.width, h: r.window.height };
-  $('video').src = r.stream + '?t=' + Date.now(); connected = true; fails = 0; banner(''); msg('Connected');
+  $('video').src = r.stream + '?t=' + Date.now(); connected = true; fails = 0; banner(''); msg('Connected' + (r.status?.ios?.ip ? ' - device Wi-Fi IP ' + r.status.ios.ip : ''));
   return true;
 }
 $('connect').onclick = connect;

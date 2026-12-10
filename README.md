@@ -20,11 +20,11 @@ Design details: [docs/design.md](docs/design.md).
 `/ios` Xcode project (XcodeGen) + WDA token patch + build script · `/windows` Electron app + pymobiledevice3 bundler · `/docs` · `/.github/workflows`
 
 ## Install
-Download from Releases: `PhoneDeck-<v>-win.exe` (installer) or `PhoneDeck-<v>-win.zip` (portable), and `PhoneDeck.ipa` + `PhoneDeckRunner.ipa`.
+Download from Releases: `PhoneDeck-<v>-win.exe` (installer) or `PhoneDeck-<v>-win.zip` (portable), and `PhoneDeckRunner.ipa` (required, uses **one** app slot). `PhoneDeck.ipa` is an optional status screen; skip it if you are short on slots. The Windows app shows the device's Wi-Fi IP after connecting; the Tailscale IP is in the Tailscale app.
 Windows needs **Apple Devices** (Microsoft Store) or iTunes for USB (provides usbmuxd). The app tells you if it is missing.
 
 ## First-run walkthrough
-1. **Sideload both IPAs** with Sideloadly or AltStore using your Apple ID. (Free Apple ID: 3 apps / 10 App IDs per week limit may apply; the runner embeds a test bundle, so it uses extra IDs.) Profiles last **7 days**: re-sign weekly (AltStore can auto-refresh while on the same Wi-Fi as its server; Sideloadly can re-sign on a schedule).
+1. **Sideload `PhoneDeckRunner.ipa`** (and optionally `PhoneDeck.ipa`) with Sideloadly or AltStore using your Apple ID. (Free Apple ID: 3 active apps / 10 App IDs per week limit may apply; the runner embeds a test bundle, so it uses extra IDs.) Profiles last **7 days**: re-sign weekly (AltStore can auto-refresh while on the same Wi-Fi as its server; Sideloadly can re-sign on a schedule).
 2. On the device: Settings > General > VPN & Device Management > trust your Apple ID.
 3. **Developer Mode**: Settings > Privacy & Security > Developer Mode > On, restart, confirm. (The toggle only appears after a sideloaded app is installed.)
 4. Plug in via USB, tap **Trust**. In PhoneDeck choose **USB**, **Refresh**, select the device, **Start WDA session**.
