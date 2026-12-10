@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>PhoneDeck Mirror</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src http://127.0.0.1:* data:; style-src 'self'; script-src 'self'">
+<link rel="stylesheet" href="style.css"></head>
+<body class="mirror">
+<div id="bar">
+  <button data-a="home" title="Home">Home</button><button data-a="switcher" title="App switcher">Apps</button><button data-a="lock" title="Lock">Lock</button>
+  <button data-a="volUp">Vol+</button><button data-a="volDown">Vol-</button>
+  <button data-a="shot" title="Save screenshot to Pictures">Shot</button><button data-a="rotate">Rotate</button><button data-a="paste" title="Type the Windows clipboard">Paste</button>
+  <label title="Resolution %">Q <input id="q" type="range" min="10" max="100" value="50"></label>
+  <label title="Key bindings on/off"><input id="bind" type="checkbox" checked> Keys</label>
+  <label><input id="dbg" type="checkbox"> Cal</label>
+  <span id="stats">-</span>
+</div>
+<div id="stage"><img id="video" alt="device screen" draggable="false"><canvas id="ov" tabindex="0"></canvas><div id="banner"></div><div id="toast"></div></div>
+<script src="../lib/mapping.js"></script><script src="../lib/gestures.js"></script><script src="mirror.js"></script>
+</body></html>

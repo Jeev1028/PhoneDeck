@@ -25,3 +25,16 @@ test('runner id keeps the sideload team suffix', () => {
   assert.strictEqual(findRunnerId('"com.facebook.WebDriverAgentRunner.xctrunner"'), 'com.facebook.WebDriverAgentRunner.xctrunner');
   assert.strictEqual(findRunnerId('nothing here'), undefined);
 });
+
+test('default bindings are valid; duplicates, bad coords, unknown button are rejected', () => {
+  assert.deepStrictEqual(S.validateBindings(S.DEFAULTS.bindings), []);
+  assert.ok(S.validateBindings([{ key: 'A', type: 'tap' }, { key: 'A', type: 'tap' }]).length);
+  assert.ok(S.validateBindings([{ key: 'A', type: 'tap', x: 150, y: 1 }]).length);
+  assert.ok(S.validateBindings([{ key: 'A', type: 'button', name: 'power' }]).length);
+  assert.ok(S.validateBindings([{ key: 'A', type: 'hold', ms: 5 }]).length);
+});
+test('drag appends a hold pause before pointerUp', () => {
+  const w = new Wda({ host: 'h' }); let sent; w.act = (a) => { sent = a; };
+  w.drag([{ x: 1, y: 1, t: 0 }, { x: 9, y: 9, t: 50 }], 700);
+  const a = sent[0].actions; assert.deepStrictEqual(a.slice(-2), [{ type: 'pause', duration: 700 }, { type: 'pointerUp' }]);
+});

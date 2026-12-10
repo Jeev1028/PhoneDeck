@@ -1,7 +1,7 @@
 'use strict';
 // Thin WDA client. Every request carries ?pdtoken= when a token is set (see ios/patches).
 class Wda {
-  constructor({ host, port = 8100, mjpegPort = 9100, token = '' }) { Object.assign(this, { host, port, mjpegPort, token }); this.sid = null; }
+  constructor({ host, port = 8100, mjpegPort = 9100, token = '', tune = {} }) { Object.assign(this, { host, port, mjpegPort, token, tune }); this.sid = null; }
 
   url(p, port = this.port) {
     const q = this.token ? (p.includes('?') ? '&' : '?') + 'pdtoken=' + encodeURIComponent(this.token) : '';
@@ -24,7 +24,7 @@ class Wda {
     if (!this.sid) {
       const v = await this.req('POST', '/session', { capabilities: { alwaysMatch: {} } });
       this.sid = v.sessionId;
-      await this.req('POST', `/session/${this.sid}/appium/settings`, { settings: { mjpegServerFramerate: 30, mjpegScalingFactor: 50, mjpegServerScreenshotQuality: 25, waitForIdleTimeout: 0, snapshotMaxDepth: 1 } }).catch(() => {});
+      await this.req('POST', `/session/${this.sid}/appium/settings`, { settings: { mjpegServerFramerate: this.tune.fps || 60, mjpegScalingFactor: this.tune.scale || 50, mjpegServerScreenshotQuality: this.tune.quality || 25, waitForIdleTimeout: 0, animationCoolOffTimeout: 0, snapshotMaxDepth: 1 } }).catch(() => {});
     }
     return this.sid;
   }
@@ -41,17 +41,18 @@ class Wda {
   orientation(o) { return this.s('POST', '/orientation', { orientation: o }); }
   setClipboard(text) { return this.req('POST', '/wda/setPasteboard', { content: Buffer.from(text).toString('base64'), contentType: 'plaintext' }); }
   keys(text) { return this.s('POST', '/wda/keys', { value: [...text] }); }
-  tap(x, y) { return this.act([{ type: 'pointer', id: 'f', parameters: { pointerType: 'touch' }, actions: [{ type: 'pointerMove', duration: 0, x, y }, { type: 'pointerDown' }, { type: 'pause', duration: 40 }, { type: 'pointerUp' }] }]); }
+  tap(x, y) { return this.act([{ type: 'pointer', id: 'f', parameters: { pointerType: 'touch' }, actions: [{ type: 'pointerMove', duration: 0, x, y }, { type: 'pointerDown' }, { type: 'pause', duration: 20 }, { type: 'pointerUp' }] }]); }
   doubleTap(x, y) { return this.s('POST', '/wda/doubleTap', { x, y }); }
-  longPress(x, y, ms) { return this.s('POST', '/wda/touchAndHold', { x, y, duration: ms / 1000 }); }
+  longPress(x, y, ms) { return this.act([{ type: 'pointer', id: 'f', parameters: { pointerType: 'touch' }, actions: [{ type: 'pointerMove', duration: 0, x, y }, { type: 'pointerDown' }, { type: 'pause', duration: ms }, { type: 'pointerUp' }] }]); }
   // Live path drag: WDA W3C actions with one pointerMove per recorded sample.
-  drag(path) {
+  drag(path, holdMs = 0) {
     const a = [{ type: 'pointerMove', duration: 0, x: path[0].x, y: path[0].y }, { type: 'pointerDown' }];
-    for (let i = 1; i < path.length; i++) a.push({ type: 'pointerMove', duration: Math.max(path[i].t - path[i - 1].t, 1), x: path[i].x, y: path[i].y });
+    for (let i = 1; i < path.length; i++) a.push({ type: 'pointerMove', duration: Math.max(Math.round(path[i].t - path[i - 1].t), 1), x: path[i].x, y: path[i].y });
+    if (holdMs > 0) a.push({ type: 'pause', duration: Math.round(holdMs) });
     a.push({ type: 'pointerUp' });
     return this.act([{ type: 'pointer', id: 'f', parameters: { pointerType: 'touch' }, actions: a }]);
   }
-  scroll(from, to) { return this.drag([{ ...from, t: 0 }, { ...to, t: 180 }]); }
+  scroll(from, to) { return this.drag([{ ...from, t: 0 }, { ...to, t: 120 }]); }
   pinch(x, y, scale, velocity) { return this.s('POST', '/wda/pinch', { x, y, scale, velocity }); }
   act(actions) { return this.s('POST', '/actions', { actions }); }
 }

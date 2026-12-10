@@ -2,7 +2,15 @@
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 
-const DEFAULTS = { mode: 'usb', port: 8100, mjpegPort: 9100, token: '', fps: 30, scale: 50, quality: 25, tunnelMode: 'userspace', bundleId: '', rightClick: 'back', offset: { x: 0, y: 0 }, hosts: [], lastHost: '' };
+const DEFAULTS = { mode: 'usb', port: 8100, mjpegPort: 9100, token: '', fps: 60, scale: 50, quality: 25, tunnelMode: 'userspace', bundleId: '', rightClick: 'back', offset: { x: 0, y: 0 }, hosts: [], lastHost: '',
+  bindings: [
+    { key: 'ArrowLeft', type: 'swipe', fromX: 80, fromY: 50, toX: 20, toY: 50, ms: 80 },
+    { key: 'ArrowRight', type: 'swipe', fromX: 20, fromY: 50, toX: 80, toY: 50, ms: 80 },
+    { key: 'ArrowUp', type: 'swipe', fromX: 50, fromY: 70, toX: 50, toY: 30, ms: 80 },
+    { key: 'ArrowDown', type: 'swipe', fromX: 50, fromY: 30, toX: 50, toY: 70, ms: 80 },
+    { key: 'F1', type: 'button', name: 'home' },
+    { key: 'F2', type: 'switcher' },
+  ] };
 
 function validate(s) {
   const e = [];
@@ -12,6 +20,25 @@ function validate(s) {
   if (s.mode !== 'usb' && !s.token) e.push('A token/PIN is required for Wi-Fi and Tailscale control');
   if (s.token && !/^[\w.~-]{4,64}$/.test(s.token)) e.push('Token must be 4-64 chars of letters, digits, . _ ~ -');
   if (!(s.fps >= 1 && s.fps <= 60)) e.push('fps 1-60');
+  e.push(...validateBindings(s.bindings));
+  return e;
+}
+
+const TYPES = ['swipe', 'tap', 'hold', 'button', 'switcher'], BUTTONS = ['home', 'volumeUp', 'volumeDown'];
+const pct = (v) => v === '' || v === null || v === undefined || (typeof v === 'number' && v >= 0 && v <= 100);
+function validateBindings(list = []) {
+  const e = [], seen = new Set();
+  if (!Array.isArray(list)) return ['bindings must be a list'];
+  for (const b of list) {
+    const n = `Binding "${b.key || '?'}"`;
+    if (!b.key || typeof b.key !== 'string') e.push('A binding has no key');
+    else if (seen.has(b.key)) e.push(`${n}: key used twice`);
+    seen.add(b.key);
+    if (!TYPES.includes(b.type)) e.push(`${n}: unknown type`);
+    if (b.type === 'button' && !BUTTONS.includes(b.name)) e.push(`${n}: unknown button`);
+    if (![b.x, b.y, b.fromX, b.fromY, b.toX, b.toY].every(pct)) e.push(`${n}: coordinates are percentages 0-100`);
+    if (b.ms !== undefined && !(b.ms >= 10 && b.ms <= 10000)) e.push(`${n}: ms must be 10-10000`);
+  }
   return e;
 }
 
@@ -32,4 +59,4 @@ function load(file) {
 }
 const save = (file, s) => fs.writeFileSync(file, JSON.stringify(s, null, 2));
 
-module.exports = { DEFAULTS, validate, isPrivateHost, load, save };
+module.exports = { DEFAULTS, validate, validateBindings, isPrivateHost, load, save };

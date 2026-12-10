@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, clipboard } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { Wda } = require('./lib/wda');
@@ -10,57 +10,108 @@ const { startRelay } = require('./lib/stream');
 
 // No telemetry, no auto-update, no remote content: the only network peers are the device and Apple's DDI download via pmd3.
 const file = () => path.join(app.getPath('userData'), 'settings.json');
-let win, cfg, wda, relay, relayPort, host = '127.0.0.1', usb = new UsbSession(), logs = [];
-const log = (l) => { logs.push(l); if (logs.length > 500) logs.shift(); win?.webContents.send('log', l); };
-const state = (o) => win?.webContents.send('state', o);
+const TB = 44; // mirror toolbar height (px); keep in sync with mirror.html
+let win, mirror, cfg, wda, relay, relayPort, host = '127.0.0.1', usb = new UsbSession(), logs = [];
+let want = false, fails = 0, lastLand = null, lastHost = '';
 
+const send = (ch, v) => BrowserWindow.getAllWindows().forEach((w) => !w.isDestroyed() && w.webContents.send(ch, v));
+const log = (l) => { logs.push(l); if (logs.length > 500) logs.shift(); send('log', l); };
+const state = (o) => send('state', o);
 const target = () => ({ host, port: cfg.mjpegPort, token: cfg.token });
-const mk = () => { wda = new Wda({ host, port: cfg.port, mjpegPort: cfg.mjpegPort, token: cfg.token }); };
+const tune = () => ({ fps: cfg.fps, scale: cfg.scale, quality: cfg.quality });
+const mk = () => { wda = new Wda({ host, port: cfg.port, mjpegPort: cfg.mjpegPort, token: cfg.token, tune: tune() }); };
 
 async function connect(h) {
   const errs = S.validate(cfg); if (errs.length) throw new Error(errs.join('; '));
   if (cfg.mode === 'usb') host = '127.0.0.1';
   else { host = (h || cfg.lastHost || '').trim(); if (!S.isPrivateHost(host)) throw new Error('Host must be a LAN, Tailscale (100.x / *.ts.net) or loopback address. Public addresses are refused.'); cfg.lastHost = host; S.save(file(), cfg); }
+  lastHost = h || '';
   mk();
   const st = await wda.status();
-  const win_ = await wda.windowSize();
-  relay.start();
-  return { status: st, window: win_, stream: `http://127.0.0.1:${relayPort}/` };
+  const size = await wda.windowSize();
+  relay.start(); want = true; fails = 0;
+  openMirror();
+  return { status: st, window: size };
 }
+
+// Watchdog: auto-reconnect when the connection drops.
+setInterval(async () => {
+  if (!want || !wda) return;
+  const t = Date.now();
+  try { await wda.status(); fails = 0; state({ rtt: Date.now() - t, banner: '' }); }
+  catch (e) {
+    fails++; state({ banner: 'Connection lost, retrying... ' + e.message });
+    if (fails >= 2) { try { await connect(lastHost); } catch (e2) { state({ banner: e2.message }); } }
+  }
+}, 2000);
+
+function openMirror() {
+  if (mirror && !mirror.isDestroyed()) { mirror.show(); mirror.focus(); mirror.webContents.send('reload'); return; }
+  lastLand = null;
+  mirror = new BrowserWindow({ width: 420, height: 900, minWidth: 240, minHeight: 300, useContentSize: true, title: 'PhoneDeck Mirror', backgroundColor: '#000', autoHideMenuBar: true, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true } });
+  mirror.setMenuBarVisibility(false);
+  lockDown(mirror);
+  mirror.loadFile(path.join(__dirname, 'renderer', 'mirror.html'));
+}
+
+// Fit the mirror window to the frame: keep the aspect ratio while resizing and swap dimensions when the device rotates.
+function fitMirror(w, h) {
+  if (!mirror || mirror.isDestroyed() || !w || !h) return;
+  const land = w > h, ratio = w / h, area = screen.getDisplayMatching(mirror.getBounds()).workArea;
+  let [cw, ch] = mirror.getContentSize();
+  let sw = cw, sh = ch - TB;
+  if (lastLand === null) { sh = Math.min(area.height * 0.85, 900) - TB; sw = sh * ratio; }
+  else if (land !== lastLand) { [sw, sh] = [sh, sw]; }
+  const k = Math.min(1, (area.width * 0.95) / sw, (area.height * 0.95 - TB) / sh);
+  sw *= k; sh *= k;
+  lastLand = land;
+  mirror.setAspectRatio(0); // clear, resize, then lock the new ratio (frame size counts as "extra")
+  mirror.setContentSize(Math.round(sw), Math.round(sh) + TB);
+  const [ow, oh] = mirror.getSize(), [cw2, ch2] = mirror.getContentSize();
+  mirror.setAspectRatio(ratio, { width: ow - cw2, height: oh - ch2 + TB });
+}
+
+function lockDown(w) { w.webContents.session.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !/^(file:|devtools:|http:\/\/127\.0\.0\.1)/.test(d.url) })); }
 
 function handlers() {
   const h = ipcMain.handle.bind(ipcMain);
   h('cfg:get', () => cfg);
-  h('cfg:set', (_, c) => { const n = { ...cfg, ...c }; const e = S.validate(n); if (e.length) throw new Error(e.join('; ')); cfg = n; S.save(file(), cfg); return cfg; });
+  h('cfg:set', (_, c) => { const n = { ...cfg, ...c }; const e = S.validate(n); if (e.length) throw new Error(e.join('; ')); cfg = n; S.save(file(), cfg); send('cfg', cfg); return cfg; });
   h('env:check', async () => ({ usbmuxd: await pmd.usbmuxdInstalled(), logs }));
   h('usb:list', async () => { try { return { devices: await listUsb() }; } catch (e) { return { devices: [], error: e.message }; } });
   h('session:start', async (_, d) => { try { await usb.start(d, cfg, log); return { ok: true }; } catch (e) { await usb.stop(); return { ok: false, error: e.message }; } });
-  h('session:stop', async () => { relay.stop(); await usb.stop(); return { ok: true }; });
+  h('session:stop', async () => { want = false; relay.stop(); await usb.stop(); if (mirror && !mirror.isDestroyed()) mirror.close(); return { ok: true }; });
   h('connect', async (_, hostArg) => { try { return { ok: true, ...(await connect(hostArg)) }; } catch (e) { return { ok: false, error: e.message }; } });
+  h('mirror:open', () => { if (!want) return { ok: false, error: 'Not connected yet' }; openMirror(); return { ok: true }; });
+  h('mirror:init', async () => { const size = await wda.windowSize().catch(() => null); return { stream: `http://127.0.0.1:${relayPort}/`, window: size && { w: size.width, h: size.height }, cfg }; });
+  h('mirror:aspect', (_, w, hh) => fitMirror(w, hh));
   h('test', async (_, hostArg) => {
     if (!S.isPrivateHost(hostArg)) return { ok: false, error: 'Public addresses are refused' };
-    try { const w = new Wda({ host: hostArg, port: cfg.port, token: cfg.token }); const t0 = Date.now(); const s = await w.status(); const probe = await w.windowSize().catch((e) => { throw e; }); return { ok: true, ms: Date.now() - t0, ios: s.os?.version, window: probe }; }
+    try { const w = new Wda({ host: hostArg, port: cfg.port, token: cfg.token }); const t0 = Date.now(); const s = await w.status(); const probe = await w.windowSize(); return { ok: true, ms: Date.now() - t0, ios: s.os?.version, window: probe }; }
     catch (e) { return { ok: false, error: e.message }; }
   });
-  h('ping', async () => { const t = Date.now(); try { await wda.status(); return { ms: Date.now() - t }; } catch (e) { return { error: e.message }; } });
   h('wda', async (_, m, args) => { try { return { ok: true, v: await wda[m](...args) }; } catch (e) { return { ok: false, error: e.message }; } });
   h('screenshot', async () => {
-    try { const b = await wda.screenshot(); const dir = app.getPath('pictures'); const f = path.join(dir, `PhoneDeck-${new Date().toISOString().replace(/[:.]/g, '-')}.png`); fs.writeFileSync(f, Buffer.from(b, 'base64')); return { ok: true, file: f }; }
+    try { const b = await wda.screenshot(); const f = path.join(app.getPath('pictures'), `PhoneDeck-${new Date().toISOString().replace(/[:.]/g, '-')}.png`); fs.writeFileSync(f, Buffer.from(b, 'base64')); return { ok: true, file: f }; }
     catch (e) { return { ok: false, error: e.message }; }
   });
-  h('quality', async (_, q) => { try { await wda.settings({ mjpegServerFramerate: q.fps, mjpegScalingFactor: q.scale, mjpegServerScreenshotQuality: q.quality }); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; } });
+  h('quality', async (_, q) => {
+    try { cfg = { ...cfg, fps: q.fps, scale: q.scale, quality: q.quality }; S.save(file(), cfg); wda.tune = tune(); await wda.settings({ mjpegServerFramerate: q.fps, mjpegScalingFactor: q.scale, mjpegServerScreenshotQuality: q.quality }); return { ok: true }; }
+    catch (e) { return { ok: false, error: e.message }; }
+  });
   h('tunnel:stop', () => pmd.elevated('taskkill', ['/F', '/IM', 'pmd3.exe']));
-  h('clipboard:read', () => require('electron').clipboard.readText());
+  h('clipboard:read', () => clipboard.readText());
 }
 
 app.whenReady().then(async () => {
   cfg = S.load(file()); host = '127.0.0.1'; mk();
   relay = startRelay(target, state); relayPort = await relay.listen();
   handlers();
-  win = new BrowserWindow({ width: 520, height: 960, minWidth: 360, minHeight: 480, backgroundColor: '#111', webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true } });
+  win = new BrowserWindow({ width: 320, height: 760, minWidth: 300, minHeight: 480, backgroundColor: '#111', title: 'PhoneDeck', webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true } });
   win.setMenuBarVisibility(false);
-  win.webContents.session.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !/^(file:|devtools:|http:\/\/127\.0\.0\.1)/.test(d.url) }));
+  lockDown(win);
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  win.on('closed', () => app.quit());
 });
 app.on('before-quit', () => { usb.stop(); relay?.close(); });
 app.on('window-all-closed', () => app.quit());

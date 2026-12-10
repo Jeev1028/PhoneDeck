@@ -13,3 +13,12 @@ button:hover{border-color:var(--ac)}button.primary{background:var(--ac);color:#0
 .note,#msg{color:var(--mut)}.err{color:#ff7b7b}pre{white-space:pre-wrap;font-size:11px;max-height:200px;overflow:auto}
 dialog{background:#181818;color:var(--fg);border:1px solid var(--bd);border-radius:8px}dialog label{display:block;margin:6px 0}dialog input,dialog select{width:100%}
 section{display:flex;flex-direction:column;gap:6px}
+body.panel{display:block}body.panel #side{width:auto;height:100vh;border:0}
+body.mirror{display:flex;flex-direction:column;height:100vh;overflow:hidden;background:#000}
+body.mirror #bar{height:44px;flex:none;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:5px 6px}
+body.mirror #bar button{padding:4px 7px}body.mirror #bar input[type=range]{width:70px;vertical-align:middle}
+body.mirror #stage{flex:1;min-height:0;background:#000}
+#toast{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#222;padding:6px 12px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
+.bind{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0;border:1px solid var(--bd);border-radius:5px;padding:4px}
+.bind input[type=number]{width:52px}.bind .k{min-width:90px}
+h3{margin:10px 0 2px}dialog{max-height:90vh;overflow:auto;max-width:520px}
