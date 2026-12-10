@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const { Pointer, gainFn } = require('../src/lib/pointer');
 
 // A made-up accelerating mouse: gain grows with report size.
-const TABLE = [[1, 0.02], [2, 0.4], [4, 2], [8, 5.9], [16, 20], [32, 70], [64, 200], [127, 420]];
+const TABLE = [[1, 0.2], [2, 0.4], [3, 0.9], [4, 1.9], [6, 3.9], [8, 5.9], [12, 9.9], [16, 13.8], [24, 22], [32, 39], [48, 78.3], [64, 117.3], [127, 189.7]];
 const mk = () => { const sent = []; return { p: new Pointer({ send: (l) => sent.push(l), table: TABLE }), sent }; };
 
 test('gain is interpolated, monotonic and invertible', () => {
@@ -26,7 +26,7 @@ test('long moves use few reports (big steps are accelerated)', () => {
 test('moveTo homes first, then tracks the model; tap sends button down/up', async () => {
   const { p, sent } = mk();
   await p.tap(200, 300);
-  assert.strictEqual(sent.filter((l) => l === 'm -127 -127').length, 3);
+  assert.ok(sent.filter((l) => l === 'm -127 -127').length >= 3);
   assert.deepStrictEqual(sent.filter((l) => l[0] === 'b'), ['b 1', 'b 0']);
   assert.ok(Math.hypot(p.pos.x - 200, p.pos.y - 300) < 1.5);
 });

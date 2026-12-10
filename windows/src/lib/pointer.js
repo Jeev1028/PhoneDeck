@@ -32,7 +32,11 @@ class Pointer {
   setSize(w, h) { if (w !== this.size.w || h !== this.size.h) { this.size = { w, h }; this.pos = null; } }
   clamp(x, y) { const { w, h } = this.size, lo = this.lo; return { x: Math.min(Math.max(x, lo), w - lo), y: Math.min(Math.max(y, lo), h - lo) }; }
 
-  async home() { for (let i = 0; i < 3; i++) this.send('m -127 -127'); this.pos = { x: this.lo, y: this.lo }; await sleep(60); }
+  async home() { // slam into the top-left corner; enough reports to cross the whole screen at the biggest step
+    const n = Math.ceil(Math.max(this.size.w, this.size.h) / Math.max(this.g.f(127), 1)) + 2;
+    for (let i = 0; i < n; i++) { this.send('m -127 -127'); await sleep(12); }
+    this.pos = { x: this.lo, y: this.lo }; await sleep(80);
+  }
 
   // Reports (integer vectors) that move the modelled pointer from `from` towards `to`; also returns where it ends up.
   plan(from, to) {
@@ -55,7 +59,7 @@ class Pointer {
   async moveTo(x, y) {
     if (!this.pos) await this.home();
     const { reports, end } = this.plan(this.pos, this.clamp(x, y));
-    for (const [cx, cy] of reports) this.send(`m ${cx} ${cy}`);
+    for (const [cx, cy] of reports) { this.send(`m ${cx} ${cy}`); const s = Math.hypot(cx, cy); await sleep(s >= 48 ? 70 : s >= 20 ? 40 : 12); } // big reports are dropped when sent back to back
     this.pos = end;
   }
 

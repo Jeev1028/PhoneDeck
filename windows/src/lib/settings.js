@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 
 const DEFAULTS = { mode: 'usb', port: 8100, mjpegPort: 9100, token: '', fps: 60, scale: 50, quality: 25, tunnelMode: 'userspace', bundleId: '', rightClick: 'back', offset: { x: 0, y: 0 }, hosts: [], lastHost: '', hidOn: false,
-  hidCal: { done: false, lo: 16, table: [[1, 0.02], [2, 0.403], [4, 1.99], [8, 5.89], [16, 20], [32, 70], [64, 200], [127, 420]] },
+  hidCal: { done: true, lo: 0, table: [[1, 0.2], [2, 0.4], [3, 0.9], [4, 1.9], [5, 2.9], [6, 3.9], [8, 5.9], [10, 7.9], [12, 9.9], [16, 13.8], [20, 18], [24, 22], [32, 39], [48, 78.3], [64, 117.3], [96, 150], [127, 189.7]] }, // measured on an iPad (iPadOS 18); the pointer curve is the same on iPhone for small steps
   bindings: [
     { key: 'ArrowLeft', type: 'swipe', fromX: 80, fromY: 50, toX: 20, toY: 50, ms: 80 },
     { key: 'ArrowRight', type: 'swipe', fromX: 20, fromY: 50, toX: 80, toY: 50, ms: 80 },

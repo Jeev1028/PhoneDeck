@@ -1,6 +1,8 @@
 // pdhid: makes this PC a Bluetooth LE mouse (HID over GATT). Commands on stdin, events on stdout.
 using Windows.Devices.Bluetooth.GenericAttributeProfile;
 using Windows.Storage.Streams;
+using Windows.Devices.Bluetooth;
+using Windows.Devices.Enumeration;
 
 static IBuffer B(params byte[] b) { var w = new DataWriter(); w.WriteBytes(b); return w.DetachBuffer(); }
 static Guid U(ushort s) => Guid.Parse($"0000{s:x4}-0000-1000-8000-00805f9b34fb");
@@ -39,6 +41,11 @@ while ((line = Console.ReadLine()) != null) {
     if (p[0] == "m") { int dx = int.Parse(p[1]), dy = int.Parse(p[2]); while (dx != 0 || dy != 0) { int x = Math.Clamp(dx, -127, 127), y = Math.Clamp(dy, -127, 127); await Send(x, y, 0); dx -= x; dy -= y; } }
     else if (p[0] == "b") { btn = byte.Parse(p[1]); await Send(0, 0, 0); }
     else if (p[0] == "w") await Send(0, 0, int.Parse(p[1]));
+    else if (p[0] == "unpair") { // forget paired devices whose name contains p[1] (stale bonds make the phone drop the pairing)
+      foreach (var sel in new[] { BluetoothLEDevice.GetDeviceSelectorFromPairingState(true), BluetoothDevice.GetDeviceSelectorFromPairingState(true) })
+        foreach (var di in await DeviceInformation.FindAllAsync(sel)) if (di.Name.Contains(p[1], StringComparison.OrdinalIgnoreCase)) { var r = await di.Pairing.UnpairAsync(); Console.WriteLine($"unpair {di.Name} {r.Status}"); }
+      Console.WriteLine("unpair done");
+    }
     else if (p[0] == "q") break;
   } catch (Exception e) { Console.WriteLine("err " + e.Message); }
 }
