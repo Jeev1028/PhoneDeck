@@ -54,7 +54,6 @@ class Wda {
   }
   scroll(from, to) { return this.drag([{ ...from, t: 0 }, { ...to, t: 120 }]); }
   pinch(x, y, scale, velocity) { return this.s('POST', '/wda/pinch', { x, y, scale, velocity }); }
-  touch(phase, x, y) { return this.s('POST', '/wda/pd/touch', { phase, x, y }); } // needs the patched runner (ios/patches/phonedeck-touch.patch)
   act(actions) { return this.s('POST', '/actions', { actions }); }
 }
 

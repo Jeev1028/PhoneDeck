@@ -82,7 +82,7 @@ MIT. WebDriverAgent is BSD-licensed (Meta/Appium); pymobiledevice3 is GPL-3.0, b
 ## Mirror window and key bindings (Windows app 0.1.4)
 
 Connect opens a separate, resizable mirror window that keeps the phone's aspect ratio and flips when the phone rotates.
-Drags are sent when you release the mouse (WDA cannot hold a finger across calls); holding still before release becomes a hold at the end,
+Drags are sent when you release the mouse (tested: WDA lifts the finger at the end of every touch call, so a held finger across calls is impossible); holding still before release becomes a hold at the end,
 so "pull and hold" works as a swipe-and-hold. Each touch costs about 0.4 s inside WDA; this is the main source of swipe delay and can't be fixed without an iOS rebuild.
 Settings has a key bindings editor: a key combo can run a swipe, tap, hold, hardware button or the app switcher (coordinates are % of the screen; blank = mouse cursor).
 Windows-only releases: push a `win-v*` tag (no iOS build).
