@@ -16,6 +16,6 @@ jobs:
           unzip -q /tmp/xg.zip -d /tmp/xg && echo /tmp/xg/xcodegen/bin >> "$GITHUB_PATH"
           /tmp/xg/xcodegen/bin/xcodegen --version
       - name: Build unsigned IPAs
-        run: ios/scripts/build-ios.sh
+        run: bash ios/scripts/build-ios.sh
       - uses: actions/upload-artifact@v4
         with: { name: ios-ipas, path: ios/build/out/*.ipa, if-no-files-found: error }
