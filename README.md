@@ -86,3 +86,5 @@ Drags are sent when you release the mouse (WDA cannot hold a finger across calls
 so "pull and hold" works as a swipe-and-hold. Each touch costs about 0.4 s inside WDA; this is the main source of swipe delay and can't be fixed without an iOS rebuild.
 Settings has a key bindings editor: a key combo can run a swipe, tap, hold, hardware button or the app switcher (coordinates are % of the screen; blank = mouse cursor).
 Windows-only releases: push a `win-v*` tag (no iOS build).
+
+**Updates:** the Windows app checks this repo's GitHub releases on launch (one read-only request, no identifiers) and shows "Update available". Nothing installs until you click; the installer is verified against the release's SHA-256 first. Windows-only releases (`win-v*` tags) are picked up too.

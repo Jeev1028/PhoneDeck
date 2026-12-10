@@ -6,13 +6,14 @@
 <aside id="side">
   <h1>PhoneDeck</h1>
   <div id="env" class="note"></div>
+  <div id="upd" class="note" hidden></div>
   <label>Connection <select id="mode"><option value="usb">USB</option><option value="wifi">Wi-Fi</option><option value="tailscale">Tailscale</option></select></label>
   <section id="usbBox"><button id="refresh">Refresh USB devices</button><ul id="devs"></ul>
     <button id="startWda" class="primary">Start WDA + open mirror</button> <button id="stopWda">Stop</button> <button id="stopTun" title="Stops the admin tunneld (UAC)">Stop tunnel</button></section>
   <section id="netBox"><input id="host" list="hosts" placeholder="192.168.x.x or 100.x.x.x"><datalist id="hosts"></datalist>
     <button id="test">Test connection</button> <button id="saveHost">Save host</button></section>
   <button id="connect" class="primary">Connect / open mirror window</button>
-  <button id="settingsBtn">Settings and key bindings</button>
+  <button id="settingsBtn">Settings and key bindings</button> <button id="chkUpd">Check for updates</button>
   <div id="msg" role="status"></div>
   <details><summary>Log</summary><pre id="log"></pre></details>
 </aside>

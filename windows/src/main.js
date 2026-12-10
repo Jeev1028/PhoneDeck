@@ -7,8 +7,9 @@ const S = require('./lib/settings');
 const pmd = require('./lib/pmd3');
 const { UsbSession, listUsb } = require('./lib/session');
 const { startRelay } = require('./lib/stream');
+const updater = require('./lib/updater');
 
-// No telemetry, no auto-update, no remote content: the only network peers are the device and Apple's DDI download via pmd3.
+// No telemetry or remote content. Network peers: the device, Apple's DDI download via pmd3, and (update check) github.com releases of this repo; installs only on click, after a SHA-256 check.
 const file = () => path.join(app.getPath('userData'), 'settings.json');
 const TB = 44; // mirror toolbar height (px); keep in sync with mirror.html
 let win, mirror, cfg, wda, relay, relayPort, host = '127.0.0.1', usb = new UsbSession(), logs = [];
@@ -77,6 +78,11 @@ function handlers() {
   const h = ipcMain.handle.bind(ipcMain);
   h('cfg:get', () => cfg);
   h('cfg:set', (_, c) => { const n = { ...cfg, ...c }; const e = S.validate(n); if (e.length) throw new Error(e.join('; ')); cfg = n; S.save(file(), cfg); send('cfg', cfg); return cfg; });
+  h('update:check', async () => { try { return { ok: true, cur: app.getVersion(), update: await updater.check(app.getVersion()) }; } catch (e) { return { ok: false, error: e.message }; } });
+  h('update:install', async (_, u) => {
+    try { const f = await updater.download(u); require('node:child_process').spawn(f, [], { detached: true, stdio: 'ignore' }).unref(); setTimeout(() => app.quit(), 500); return { ok: true }; }
+    catch (e) { return { ok: false, error: e.message }; }
+  });
   h('env:check', async () => ({ usbmuxd: await pmd.usbmuxdInstalled(), logs }));
   h('usb:list', async () => { try { return { devices: await listUsb() }; } catch (e) { return { devices: [], error: e.message }; } });
   h('session:start', async (_, d) => { try { await usb.start(d, cfg, log); return { ok: true }; } catch (e) { await usb.stop(); return { ok: false, error: e.message }; } });

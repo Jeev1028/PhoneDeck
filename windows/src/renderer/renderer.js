@@ -86,7 +86,20 @@ $('save').onclick = async (e) => {
   } catch (er) { $('serr').textContent = er.message.replace(/^Error invoking remote method '[^']+': Error: /, ''); }
 };
 
+// updates: checked on launch (read-only request to github.com); installing needs a click
+let upd = null;
+async function checkUpdate(manual) {
+  const r = await window.pd.invoke('update:check');
+  if (!r.ok) return manual && msg(r.error, true);
+  upd = r.update; $('upd').hidden = !upd;
+  if (!upd) return manual && msg('You are up to date (v' + r.cur + ')');
+  $('upd').innerHTML = `Update ${upd.version} available (you have ${r.cur}). <button id="doUpd" class="primary">Install and restart</button>`;
+  $('doUpd').onclick = async () => { msg('Downloading update...'); const x = await window.pd.invoke('update:install', upd); x.ok ? msg('Installer started, closing...') : msg(x.error, true); };
+}
+$('chkUpd').onclick = () => checkUpdate(true);
+
 (async () => {
+  checkUpdate(false);
   cfg = await window.pd.invoke('cfg:get'); modeUi(); hostsUi(); $('host').value = cfg.lastHost;
   const env = await window.pd.invoke('env:check');
   if (env.usbmuxd !== 'running') $('env').textContent = 'Apple usbmuxd not found: install "Apple Devices" from the Microsoft Store (or iTunes) for USB.';
