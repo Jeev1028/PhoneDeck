@@ -5,7 +5,12 @@ cd "$(dirname "$0")/.."
 WDA_SHA="30aac069ecf7891fe1673482d3e962b181e714b5"   # appium/WebDriverAgent, pinned
 OUT="$PWD/build/out"; rm -rf build; mkdir -p "$OUT"
 
+VERSION="${VERSION:-v0.0.0}"; VERSION="${VERSION#v}"   # stamped into the IPA so SideStore's source version matches the file
+
 pack() { # pack <path/to/X.app> <out.ipa>
+  local pl="$1/Info.plist"
+  /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$pl"
+  /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VERSION" "$pl"
   local d; d="$(mktemp -d)"; mkdir "$d/Payload"; cp -R "$1" "$d/Payload/"
   (cd "$d" && zip -qry "$2" Payload); rm -rf "$d"
 }
