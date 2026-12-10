@@ -74,7 +74,7 @@ iOS (macOS only): `cd ios && scripts/build-ios.sh` (needs XcodeGen). CI does all
 - Ctrl+Wheel pinch uses WDA's `/wda/pinch` with scale/velocity; the target point may not be honoured.
 
 ## What was not verified
-Not run on a real device, so unverified: runner launch on iOS 26, the tunnel flow on Windows, Sideloadly re-signing the `.xctrunner`, the token patch compiling (it applies cleanly to the pinned WDA commit, but was not compiled), the iOS CI build and the host app (no macOS here), the Windows installer build, real fps/latency, and the pinch and App Switcher gestures. Verified locally: unit tests (coordinate mapping, gestures, settings, WDA payloads), ESLint, YAML lint, the PyInstaller bundle of pymobiledevice3 builds and runs, Electron starts.
+Not run on a real device, so unverified: runner launch on iOS 26, the tunnel flow on Windows, Sideloadly re-signing the `.xctrunner`, the token patch's runtime behaviour (it compiles in CI, but was never executed), the host app's UI on a device, installing the Windows installer, real fps/latency, and the pinch and App Switcher gestures. Verified locally: unit tests (coordinate mapping, gestures, settings, WDA payloads), ESLint, YAML lint, GitHub Actions builds of both platforms (both IPAs, NSIS installer and zip), the PyInstaller bundle of pymobiledevice3 builds and runs, Electron starts.
 
 ## License
 MIT. WebDriverAgent is BSD-licensed (Meta/Appium); pymobiledevice3 is GPL-3.0, bundled as a separate executable.
