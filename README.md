@@ -60,7 +60,7 @@ iOS (macOS only): `cd ios && scripts/build-ios.sh` (needs XcodeGen). CI does all
 - **iOS 17+ tunnel fails**: accept the UAC prompt; reinstall Apple Devices (network driver); try the userspace tunnel; use "Stop tunnel" and retry.
 - **WDA does not start**: trust the profile; re-sign if older than 7 days; make sure the runner is installed (log shows `[wda]` lines).
 - **Test connection fails on Wi-Fi**: Windows Firewall/AP client isolation; ports 8100 and 9100 must be reachable.
-- **Tailscale**: both devices on the same tailnet; ACLs must allow your PC to reach the phone on 8100 and 9100; use the phone's `100.x` address or MagicDNS name.
+- **Tailscale** (full steps: [docs/tailscale.md](docs/tailscale.md)): both devices on the same tailnet; ACLs must allow your PC to reach the phone on 8100 and 9100; use the phone's `100.x` address or MagicDNS name.
 - **"rejected the token"**: the token in Settings differs from the one the runner was launched with. Restart the session.
 - **Taps land off-target**: enable Calibrate, compare window/frame sizes, nudge the offset in Settings.
 
