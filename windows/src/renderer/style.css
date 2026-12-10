@@ -16,6 +16,7 @@ section{display:flex;flex-direction:column;gap:6px}
 body.panel{display:block}body.panel #side{width:auto;height:100vh;border:0}
 body.mirror{display:flex;flex-direction:column;height:100vh;overflow:hidden;background:#000}
 body.mirror #bar{height:44px;flex:none;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:5px 6px}
+#btn.on{background:#1b6e3a}
 body.mirror #bar button{padding:4px 7px}body.mirror #bar input[type=range]{width:70px;vertical-align:middle}
 body.mirror #stage{flex:1;min-height:0;background:#000}
 #toast{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#222;padding:6px 12px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}

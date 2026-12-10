@@ -13,6 +13,9 @@
   <section id="netBox"><input id="host" list="hosts" placeholder="192.168.x.x or 100.x.x.x"><datalist id="hosts"></datalist>
     <button id="test">Test connection</button> <button id="saveHost">Save host</button></section>
   <button id="connect" class="primary">Connect / open mirror window</button>
+  <section id="btBox"><b>Bluetooth input (real time)</b>
+    <div class="note">iPhone: Settings > Accessibility > Touch > AssistiveTouch on, then pair this PC under Settings > Bluetooth. Drags and holds then work live.</div>
+    <button id="btToggle">Enable Bluetooth input</button> <button id="btCal">Recalibrate pointer</button><div id="btMsg" class="note"></div></section>
   <button id="settingsBtn">Settings and key bindings</button> <button id="chkUpd">Check for updates</button>
   <div id="msg" role="status"></div>
   <details><summary>Log</summary><pre id="log"></pre></details>

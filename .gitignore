@@ -6,3 +6,6 @@ ios/build/
 ios/PhoneDeck.xcodeproj/
 __pycache__/
 *.pyc
+windows/hid/bin/
+windows/hid/obj/
+windows/hid/publish/

@@ -21,6 +21,10 @@ jobs:
       - name: Bundle pymobiledevice3 (PyInstaller)
         shell: pwsh
         run: ./pmd3/build.ps1
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '9.0.x' }
+      - name: Build Bluetooth helper (pdhid)
+        run: dotnet publish hid -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o hid/publish
       - name: Package (NSIS installer + portable zip)
         run: npm run dist
         env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }

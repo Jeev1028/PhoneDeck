@@ -21,7 +21,7 @@
     "appId": "dev.phonedeck.app",
     "productName": "PhoneDeck",
     "files": ["src/**/*", "package.json"],
-    "extraResources": [{ "from": "resources/pmd3", "to": "pmd3" }],
+    "extraResources": [{ "from": "resources/pmd3", "to": "pmd3" }, { "from": "hid/publish", "to": "hid", "filter": ["pdhid.exe"] }],
     "win": { "target": ["nsis", "zip"], "artifactName": "PhoneDeck-${version}-win.${ext}" },
     "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true }
   }

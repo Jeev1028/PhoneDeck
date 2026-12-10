@@ -2,7 +2,8 @@
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 
-const DEFAULTS = { mode: 'usb', port: 8100, mjpegPort: 9100, token: '', fps: 60, scale: 50, quality: 25, tunnelMode: 'userspace', bundleId: '', rightClick: 'back', offset: { x: 0, y: 0 }, hosts: [], lastHost: '',
+const DEFAULTS = { mode: 'usb', port: 8100, mjpegPort: 9100, token: '', fps: 60, scale: 50, quality: 25, tunnelMode: 'userspace', bundleId: '', rightClick: 'back', offset: { x: 0, y: 0 }, hosts: [], lastHost: '', hidOn: false,
+  hidCal: { done: false, lo: 16, table: [[1, 0.02], [2, 0.403], [4, 1.99], [8, 5.89], [16, 20], [32, 70], [64, 200], [127, 420]] },
   bindings: [
     { key: 'ArrowLeft', type: 'swipe', fromX: 80, fromY: 50, toX: 20, toY: 50, ms: 80 },
     { key: 'ArrowRight', type: 'swipe', fromX: 20, fromY: 50, toX: 80, toY: 50, ms: 80 },
@@ -20,6 +21,7 @@ function validate(s) {
   if (s.mode !== 'usb' && !s.token) e.push('A token/PIN is required for Wi-Fi and Tailscale control');
   if (s.token && !/^[\w.~-]{4,64}$/.test(s.token)) e.push('Token must be 4-64 chars of letters, digits, . _ ~ -');
   if (!(s.fps >= 1 && s.fps <= 60)) e.push('fps 1-60');
+  if (!s.hidCal || !Array.isArray(s.hidCal.table) || !s.hidCal.table.every((r) => r.length === 2 && r[0] > 0 && r[1] >= 0)) e.push('hidCal is invalid');
   e.push(...validateBindings(s.bindings));
   return e;
 }

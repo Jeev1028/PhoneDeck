@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, screen, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, clipboard, nativeImage } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { Wda } = require('./lib/wda');
@@ -8,6 +8,8 @@ const pmd = require('./lib/pmd3');
 const { UsbSession, listUsb } = require('./lib/session');
 const { startRelay } = require('./lib/stream');
 const updater = require('./lib/updater');
+const { Hid } = require('./lib/hid');
+const { Pointer, locate } = require('./lib/pointer');
 
 // No telemetry or remote content. Network peers: the device, Apple's DDI download via pmd3, and (update check) github.com releases of this repo; installs only on click, after a SHA-256 check.
 const file = () => path.join(app.getPath('userData'), 'settings.json');
@@ -74,6 +76,36 @@ function fitMirror(w, h) {
 
 function lockDown(w) { w.webContents.session.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !/^(file:|devtools:|http:\/\/127\.0\.0\.1)/.test(d.url) })); }
 
+// Bluetooth mouse (real-time input). pdhid.exe makes this PC a BLE mouse; Pointer turns device points into mouse reports.
+let hid = null, ptr = null, calibrating = false;
+const hidExe = () => (app.isPackaged ? path.join(process.resourcesPath, 'hid', 'pdhid.exe') : path.join(__dirname, '..', 'hid', 'bin', 'Release', 'net9.0-windows10.0.19041.0', 'pdhid.exe'));
+function hidStart() {
+  if (hid) return;
+  hid = new Hid(hidExe(), (ev) => {
+    if (ev.log) log('[bt] ' + ev.log);
+    if (ev.running === false) { hid = null; ptr = null; }
+    if (ev.running !== undefined) state({ hid: { running: ev.running, connected: ev.connected } });
+    if (ev.connected && !cfg.hidCal.done && want) calibrate().catch((e) => state({ banner: e.message }));
+  });
+  ptr = new Pointer({ send: (l) => hid.send(l), table: cfg.hidCal.table, lo: cfg.hidCal.lo });
+  hid.start();
+  if (!cfg.hidOn) { cfg = { ...cfg, hidOn: true }; S.save(file(), cfg); }
+}
+function hidStop() { hid?.stop(); hid = null; ptr = null; state({ hid: { running: false, connected: false } }); if (cfg.hidOn) { cfg = { ...cfg, hidOn: false }; S.save(file(), cfg); } }
+const bmp = (png) => { const im = nativeImage.createFromBuffer(png), s = im.getSize(); return { w: s.width, h: s.height, data: im.toBitmap() }; };
+async function calibrate() {
+  if (!ptr || !hid.connected) throw new Error('Pair the phone with the PC first (Settings > Bluetooth), with AssistiveTouch on.');
+  if (calibrating) return; calibrating = true; state({ banner: 'Calibrating the pointer (about 20 s), do not touch the phone...' });
+  try {
+    const win = await wda.windowSize(); ptr.setSize(win.width, win.height);
+    await new Promise((r) => setTimeout(r, 4000)); // let the pointer fade out so the first screenshot has none
+    const base = bmp(Buffer.from(await wda.screenshot(), 'base64')), scale = base.w / win.width;
+    const r = await ptr.calibrate(async () => locate(base, bmp(Buffer.from(await wda.screenshot(), 'base64')), scale));
+    cfg = { ...cfg, hidCal: { done: true, lo: r.lo, table: r.table } }; S.save(file(), cfg);
+    state({ banner: '' }); log('pointer calibrated: ' + JSON.stringify(r));
+  } finally { calibrating = false; }
+}
+
 function handlers() {
   const h = ipcMain.handle.bind(ipcMain);
   h('cfg:get', () => cfg);
@@ -106,6 +138,23 @@ function handlers() {
     catch (e) { return { ok: false, error: e.message }; }
   });
   h('tunnel:stop', () => pmd.elevated('taskkill', ['/F', '/IM', 'pmd3.exe']));
+  h('hid:start', () => { try { hidStart(); return { ok: true }; } catch (e) { return { ok: false, error: e.message }; } });
+  h('hid:stop', () => { hidStop(); return { ok: true }; });
+  h('hid:calibrate', async () => { try { cfg = { ...cfg, hidCal: { ...cfg.hidCal, done: false } }; await calibrate(); return { ok: true, cal: cfg.hidCal }; } catch (e) { state({ banner: '' }); return { ok: false, error: e.message }; } });
+  h('hid:home', () => ptr?.home());
+  h('hid:touch', async (_, t) => {
+    if (!ptr || calibrating) return { ok: false };
+    ptr.setSize(t.w, t.h);
+    if (t.phase === 'down') await ptr.press(t.x, t.y); else if (t.phase === 'move') ptr.follow(t.x, t.y); else await ptr.release(t.x, t.y);
+    return { ok: true };
+  });
+  h('hid:act', async (_, a, size) => {
+    if (!ptr || calibrating) return { ok: false };
+    ptr.setSize(size.w, size.h);
+    if (a.type === 'tap') await ptr.tap(a.x, a.y); else if (a.type === 'longpress') await ptr.hold(a.x, a.y, a.ms); else if (a.type === 'drag') await ptr.drag(a.path, a.holdMs || 0);
+    return { ok: true };
+  });
+  h('hid:wheel', (_, n) => ptr?.wheel(n));
   h('clipboard:read', () => clipboard.readText());
 }
 
@@ -118,6 +167,7 @@ app.whenReady().then(async () => {
   lockDown(win);
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.on('closed', () => app.quit());
+  if (cfg.hidOn) try { hidStart(); } catch (e) { log(e.message); }
 });
-app.on('before-quit', () => { usb.stop(); relay?.close(); });
+app.on('before-quit', () => { hid?.stop(); usb.stop(); relay?.close(); });
 app.on('window-all-closed', () => app.quit());

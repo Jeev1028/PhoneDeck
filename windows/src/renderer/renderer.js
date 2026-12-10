@@ -86,6 +86,13 @@ $('save').onclick = async (e) => {
   } catch (er) { $('serr').textContent = er.message.replace(/^Error invoking remote method '[^']+': Error: /, ''); }
 };
 
+// Bluetooth mouse
+let bt = { running: false, connected: false };
+const btUi = () => { $('btToggle').textContent = bt.running ? 'Disable Bluetooth input' : 'Enable Bluetooth input'; $('btMsg').textContent = !bt.running ? '' : bt.connected ? 'Phone connected as a Bluetooth mouse.' : 'Waiting: pair this PC from the phone (Settings > Bluetooth).'; };
+$('btToggle').onclick = async () => { if (bt.running) await window.pd.invoke('hid:stop'); else { const r = await window.pd.invoke('hid:start'); if (!r.ok) msg(r.error, true); } };
+$('btCal').onclick = async () => { const r = await window.pd.invoke('hid:calibrate'); msg(r.ok ? 'Pointer calibrated' : r.error, !r.ok); };
+window.pd.on('state', (s) => { if (s.hid) { bt = s.hid; btUi(); } });
+
 // updates: checked on launch (read-only request to github.com); installing needs a click
 let upd = null;
 async function checkUpdate(manual) {
@@ -100,7 +107,7 @@ $('chkUpd').onclick = () => checkUpdate(true);
 
 (async () => {
   checkUpdate(false);
-  cfg = await window.pd.invoke('cfg:get'); modeUi(); hostsUi(); $('host').value = cfg.lastHost;
+  cfg = await window.pd.invoke('cfg:get'); bt.running = cfg.hidOn; btUi(); modeUi(); hostsUi(); $('host').value = cfg.lastHost;
   const env = await window.pd.invoke('env:check');
   if (env.usbmuxd !== 'running') $('env').textContent = 'Apple usbmuxd not found: install "Apple Devices" from the Microsoft Store (or iTunes) for USB.';
   refreshDevs();
