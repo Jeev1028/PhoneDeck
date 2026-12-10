@@ -1,18 +1,19 @@
 diff --git a/WebDriverAgentLib/Commands/FBTouchActionCommands.m b/WebDriverAgentLib/Commands/FBTouchActionCommands.m
-index 7788175..82e4720 100644
+index 7788175..b4afeed 100644
 --- a/WebDriverAgentLib/Commands/FBTouchActionCommands.m
 +++ b/WebDriverAgentLib/Commands/FBTouchActionCommands.m
-@@ -12,6 +12,9 @@
+@@ -12,6 +12,10 @@
  #import "FBRouteRequest.h"
  #import "FBSession.h"
  #import "XCUIApplication+FBTouchAction.h"
 +#import "FBXCTestDaemonsProxy.h"
++#import "XCUIApplication.h"
 +#import "XCPointerEventPath.h"
 +#import "XCSynthesizedEventRecord.h"
  
  @implementation FBTouchActionCommands
  
-@@ -22,6 +25,7 @@
+@@ -22,6 +26,7 @@
    return
    @[
      [[FBRoute POST:@"/actions"] respondWithTarget:self action:@selector(handlePerformW3CTouchActions:)],
@@ -20,7 +21,7 @@ index 7788175..82e4720 100644
    ];
  }
  
-@@ -38,4 +42,39 @@
+@@ -38,4 +43,39 @@
    return FBResponseWithOK();
  }
  
