@@ -27,10 +27,10 @@ index 767e7fc..a0b9493 100644
      if (![route.verb isEqualToString:method]) {
        continue;
 diff --git a/WebDriverAgentLib/Utilities/FBMjpegServer.m b/WebDriverAgentLib/Utilities/FBMjpegServer.m
-index 0b4a67f..8611bb7 100644
+index 0b4a67f..7dcaafe 100644
 --- a/WebDriverAgentLib/Utilities/FBMjpegServer.m
 +++ b/WebDriverAgentLib/Utilities/FBMjpegServer.m
-@@ -207,6 +207,18 @@ static NSUInteger FBNormalizedMjpegFramerate(NSUInteger framerate)
+@@ -207,6 +207,16 @@ static NSUInteger FBNormalizedMjpegFramerate(NSUInteger framerate)
      }
    }
  
@@ -39,9 +39,7 @@ index 0b4a67f..8611bb7 100644
 +  if (pdToken.length > 0) {
 +    NSString *req = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] ?: @"";
 +    if ([req rangeOfString:[NSString stringWithFormat:@"pdtoken=%@", pdToken]].location == NSNotFound) {
-+      [self.socket writeData:(id)[@"HTTP/1.0 401 Unauthorized
-+
-+" dataUsingEncoding:NSUTF8StringEncoding] toClient:client];
++      [self.socket writeData:(id)[@"HTTP/1.0 401 Unauthorized\r\n\r\n" dataUsingEncoding:NSUTF8StringEncoding] toClient:client];
 +      return;
 +    }
 +  }
