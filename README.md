@@ -20,7 +20,7 @@ Design details: [docs/design.md](docs/design.md).
 `/ios` Xcode project (XcodeGen) + WDA token patch + build script · `/windows` Electron app + pymobiledevice3 bundler · `/docs` · `/.github/workflows`
 
 ## Install
-Download from Releases: `PhoneDeck-<v>-nsis.exe` (installer) or `PhoneDeck-<v>-win.zip` (portable), and `PhoneDeck.ipa` + `PhoneDeckRunner.ipa`.
+Download from Releases: `PhoneDeck-<v>-win.exe` (installer) or `PhoneDeck-<v>-win.zip` (portable), and `PhoneDeck.ipa` + `PhoneDeckRunner.ipa`.
 Windows needs **Apple Devices** (Microsoft Store) or iTunes for USB (provides usbmuxd). The app tells you if it is missing.
 
 ## First-run walkthrough

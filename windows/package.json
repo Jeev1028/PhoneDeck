@@ -22,7 +22,7 @@
     "productName": "PhoneDeck",
     "files": ["src/**/*", "package.json"],
     "extraResources": [{ "from": "resources/pmd3", "to": "pmd3" }],
-    "win": { "target": ["nsis", "zip"], "artifactName": "PhoneDeck-${version}-${target}.${ext}" },
+    "win": { "target": ["nsis", "zip"], "artifactName": "PhoneDeck-${version}-win.${ext}" },
     "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true }
   }
 }
