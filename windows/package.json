@@ -1,6 +1,6 @@
 {
   "name": "phonedeck",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Mirror and control an iPhone/iPad from Windows",
   "main": "src/main.js",
   "author": "PhoneDeck",
