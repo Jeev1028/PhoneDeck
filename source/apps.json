@@ -16,7 +16,15 @@
       "iconURL": "https://raw.githubusercontent.com/Jeev1028/PhoneDeck/main/source/icon.png",
       "tintColor": "#4AA3FF",
       "category": "utilities",
-      "versions": [],
+      "versions": [
+        {
+          "version": "0.1.2",
+          "date": "2026-12-10",
+          "downloadURL": "https://github.com/Jeev1028/PhoneDeck/releases/download/v0.1.2/PhoneDeckRunner.ipa",
+          "size": 6269137,
+          "minOSVersion": "13.0"
+        }
+      ],
       "appPermissions": {
         "entitlements": [],
         "privacy": {}
