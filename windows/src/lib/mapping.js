@@ -30,5 +30,5 @@ function reconcile(win, img) {
   return fp === wp ? win : { w: win.h, h: win.w };
 }
 
-const api = { fitRect, toDevice, reconcile };
+var api = { fitRect, toDevice, reconcile };
 if (typeof module !== 'undefined') module.exports = api; else globalThis.PD = Object.assign(globalThis.PD || {}, api);

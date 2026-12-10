@@ -1,6 +1,6 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
-const { toDevice, reconcile } = window.PD;
+const M = window.PD;
 let cfg, devs = [], sel = null, winSize = { w: 390, h: 844 }, fps = 0, connected = false, fails = 0, trail = [], want = false, orient = 'PORTRAIT';
 const g = new window.PD.Gestures(act);
 
@@ -21,9 +21,9 @@ function act(a) {
 function geom() {
   const r = $('ov').getBoundingClientRect(), v = $('video');
   const img = { w: v.naturalWidth, h: v.naturalHeight };
-  return { box: { w: r.width, h: r.height }, img, win: reconcile(winSize, img), r };
+  return { box: { w: r.width, h: r.height }, img, win: M.reconcile(winSize, img), r };
 }
-function dev(e) { const o = geom(); return { p: toDevice(e.clientX - o.r.left, e.clientY - o.r.top, o.box, o.img, o.win, { offset: cfg.offset }), o }; }
+function dev(e) { const o = geom(); return { p: M.toDevice(e.clientX - o.r.left, e.clientY - o.r.top, o.box, o.img, o.win, { offset: cfg.offset }), o }; }
 
 const ov = $('ov');
 ov.addEventListener('mousedown', (e) => {

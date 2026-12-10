@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 
-const DEFAULTS = { mode: 'usb', port: 8100, mjpegPort: 9100, token: '', fps: 30, scale: 50, quality: 25, tunnelMode: 'tunneld', bundleId: '', rightClick: 'back', offset: { x: 0, y: 0 }, hosts: [], lastHost: '' };
+const DEFAULTS = { mode: 'usb', port: 8100, mjpegPort: 9100, token: '', fps: 30, scale: 50, quality: 25, tunnelMode: 'userspace', bundleId: '', rightClick: 'back', offset: { x: 0, y: 0 }, hosts: [], lastHost: '' };
 
 function validate(s) {
   const e = [];

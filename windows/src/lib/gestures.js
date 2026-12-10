@@ -42,5 +42,5 @@ class Gestures {
   }
 }
 
-const api = { Gestures, LONG_MS, MOVE_PX, DBL_MS };
+var api = { Gestures, LONG_MS, MOVE_PX, DBL_MS };
 if (typeof module !== 'undefined') module.exports = api; else globalThis.PD = Object.assign(globalThis.PD || {}, api);

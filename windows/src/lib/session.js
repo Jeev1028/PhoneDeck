@@ -1,9 +1,10 @@
 'use strict';
 // Starts/stops the WDA runner over USB: DDI mount, developer-mode check, tunnel (iOS 17+), usbmux forwards, xcuitest.
 const pmd = require('./pmd3');
-const net = require('node:net');
+const { Wda } = require('./wda');
 
-const RUNNER_RE = /WebDriverAgentRunner.*\.xctrunner$/i;
+const RUNNER_RE = /[\w.-]*WebDriverAgentRunner[\w.-]*\.xctrunner[\w.-]*/i; // sideloading appends the team id: ...xctrunner.KZ895PWL7P
+const findRunnerId = (text) => (text.match(RUNNER_RE) || [])[0];
 
 async function listUsb() {
   const r = await pmd.run(['usbmux', 'list', '--usb']);
@@ -44,17 +45,18 @@ async function prepare(dev, cfg, log) {
 async function findRunner(dev, devArgs, cfg) {
   if (cfg.bundleId) return cfg.bundleId;
   const r = await pmd.run(['developer', 'dvt', 'applist', ...devArgs, '--udid', dev.udid], 60000);
-  const m = r.out.match(/[\w.-]*WebDriverAgentRunner[\w.-]*\.xctrunner/i);
-  if (!m || !RUNNER_RE.test(m[0])) throw new Error('WebDriverAgent runner is not installed on the device. Sideload PhoneDeckRunner.ipa first (see README).');
-  return m[0];
+  const id = findRunnerId(r.out);
+  if (!id) throw new Error('WebDriverAgent runner is not installed on the device. Sideload PhoneDeckRunner.ipa first (see README).');
+  return id;
 }
 
-function waitPort(port, ms = 30000) {
-  const t0 = Date.now();
-  return new Promise((res, rej) => {
-    const go = () => { const s = net.connect(port, '127.0.0.1'); s.once('connect', () => { s.destroy(); res(); }); s.once('error', () => { s.destroy(); Date.now() - t0 > ms ? rej(new Error('timeout')) : setTimeout(go, 500); }); };
-    go();
-  });
+// The usbmux forward listens locally before WDA is up, so a TCP connect proves nothing: wait for a real /status reply.
+async function waitWda(cfg, ms = 60000) {
+  const w = new Wda({ host: '127.0.0.1', port: cfg.port, token: cfg.token });
+  for (const t0 = Date.now(); Date.now() - t0 < ms; await new Promise((r) => setTimeout(r, 1000))) {
+    try { await w.status(); return; } catch (e) { if (/token/i.test(e.message)) throw e; }
+  }
+  throw new Error('timeout');
 }
 
 class UsbSession {
@@ -63,15 +65,17 @@ class UsbSession {
     await this.stop();
     const devArgs = await prepare(dev, cfg, log);
     const bundle = await findRunner(dev, devArgs, cfg);
+    // A runner left over from an earlier session keeps its old token and ports: stop it first.
+    await pmd.run(['developer', 'dvt', 'pkill', 'WebDriverAgentRunner', ...devArgs, '--udid', dev.udid], 30000);
     log('Launching ' + bundle);
     const env = ['--env', `USE_PORT=${cfg.port}`, '--env', `MJPEG_SERVER_PORT=${cfg.mjpegPort}`];
     if (cfg.token) env.push('--env', `PHONEDECK_TOKEN=${cfg.token}`);
     this.procs.push(pmd.spawnLong(['developer', 'dvt', 'xcuitest', bundle, ...devArgs, '--udid', dev.udid, ...env], (l) => log('[wda] ' + l)));
     for (const p of [cfg.port, cfg.mjpegPort]) this.procs.push(pmd.spawnLong(['usbmux', 'forward', '--udid', dev.udid, String(p), String(p)], (l) => log('[fwd] ' + l)));
-    await waitPort(cfg.port, 40000).catch(() => { throw new Error('WDA did not start. Check the log; typical causes: runner not trusted (Settings > General > VPN & Device Management), Developer Mode off, or free-account profile expired.'); });
+    await waitWda(cfg).catch((e) => { if (/token/i.test(e.message)) throw e; throw new Error('WDA did not start. Check the log; typical causes: runner not trusted (Settings > General > VPN & Device Management), Developer Mode off, or free-account profile expired.'); });
   }
   async stop() { this.procs.forEach((p) => { try { p.kill(); } catch {} }); this.procs = []; }
   get running() { return this.procs.some((p) => p.exitCode === null); }
 }
 
-module.exports = { UsbSession, listUsb, tunnelUp };
+module.exports = { UsbSession, listUsb, tunnelUp, findRunnerId };

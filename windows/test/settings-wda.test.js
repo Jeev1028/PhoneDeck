@@ -18,3 +18,10 @@ test('drag builds one pointerMove per sample with deltas', () => {
   w.drag([{ x: 1, y: 1, t: 0 }, { x: 2, y: 2, t: 30 }, { x: 3, y: 3, t: 80 }]);
   const a = sent[0].actions; assert.strictEqual(a.length, 5); assert.strictEqual(a[3].duration, 50); assert.strictEqual(a[4].type, 'pointerUp');
 });
+
+test('runner id keeps the sideload team suffix', () => {
+  const { findRunnerId } = require('../src/lib/session');
+  assert.strictEqual(findRunnerId('"WebDriverAgentRunner-Runner" "com.facebook.WebDriverAgentRunner.xctrunner.KZ895PWL7P"'), 'com.facebook.WebDriverAgentRunner.xctrunner.KZ895PWL7P');
+  assert.strictEqual(findRunnerId('"com.facebook.WebDriverAgentRunner.xctrunner"'), 'com.facebook.WebDriverAgentRunner.xctrunner');
+  assert.strictEqual(findRunnerId('nothing here'), undefined);
+});

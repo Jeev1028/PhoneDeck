@@ -29,7 +29,7 @@ Windows needs **Apple Devices** (Microsoft Store) or iTunes for USB (provides us
 3. **Developer Mode**: Settings > Privacy & Security > Developer Mode > On, restart, confirm. (The toggle only appears after a sideloaded app is installed.)
 4. Plug in via USB, tap **Trust**. In PhoneDeck choose **USB**, **Refresh**, select the device, **Start WDA session**.
    - First time: it mounts the Developer Disk Image (downloaded from the internet via pymobiledevice3).
-   - iOS 17+: a **Windows admin (UAC) prompt** starts `tunneld`. Required for developer services. Alternative: Settings > Tunnel > userspace (no admin, experimental).
+   - iOS 17+: the default **userspace** tunnel needs no admin rights (tested on iOS 26.5). If it fails, Settings > Tunnel > tunneld uses a Windows admin (UAC) prompt instead.
    - The runner bundle id is auto-detected (Sideloadly may rename it); override in Settings.
 5. The screen appears. Mouse/keyboard now control the device.
 6. **Wi-Fi / Tailscale**: set a Token in Settings (required), restart the WDA session once over USB so the runner knows the token, then you may unplug. Choose Wi-Fi or Tailscale, enter the device IP (shown in the host app) or `100.x` address, **Test connection**, **Connect**. **A USB launch is still needed each time the runner stops** (reboot, 7-day re-sign, crash); iOS offers no way to start it from the network.
@@ -74,7 +74,7 @@ iOS (macOS only): `cd ios && scripts/build-ios.sh` (needs XcodeGen). CI does all
 - Ctrl+Wheel pinch uses WDA's `/wda/pinch` with scale/velocity; the target point may not be honoured.
 
 ## What was not verified
-Not run on a real device, so unverified: runner launch on iOS 26, the tunnel flow on Windows, Sideloadly re-signing the `.xctrunner`, the token patch's runtime behaviour (it compiles in CI, but was never executed), the host app's UI on a device, installing the Windows installer, real fps/latency, and the pinch and App Switcher gestures. Verified locally: unit tests (coordinate mapping, gestures, settings, WDA payloads), ESLint, YAML lint, GitHub Actions builds of both platforms (both IPAs, NSIS installer and zip), the PyInstaller bundle of pymobiledevice3 builds and runs, Electron starts.
+Verified on an iPhone 17 Pro (iOS 26.5) over USB: runner launch, token enforcement, video (~26 fps), tap, drag, long-press, home, screenshot. Not verified: Wi-Fi/Tailscale modes, the tunneld mode, the token patch's runtime behaviour (it compiles in CI, but was never executed), the host app's UI on a device, installing the Windows installer, real fps/latency, and the pinch and App Switcher gestures. Verified locally: unit tests (coordinate mapping, gestures, settings, WDA payloads), ESLint, YAML lint, GitHub Actions builds of both platforms (both IPAs, NSIS installer and zip), the PyInstaller bundle of pymobiledevice3 builds and runs, Electron starts.
 
 ## License
 MIT. WebDriverAgent is BSD-licensed (Meta/Appium); pymobiledevice3 is GPL-3.0, bundled as a separate executable.
