@@ -62,3 +62,14 @@ test('bindingToAction: percent -> points, blank = cursor, missing cursor -> null
   assert.deepStrictEqual(bindingToAction({ type: 'button', name: 'home' }, win, null), { type: 'button', name: 'home' });
   assert.strictEqual(bindingToAction({ type: 'nope' }, win, null), null);
 });
+
+test('live mode: drag emits touch down once, moves, then up (no replay drag)', () => {
+  const out = []; const g = new Gestures((a) => out.push(a), true);
+  g.down({ x: 0, y: 0 }, 0); g.move({ x: 3, y: 0 }, 10); g.move({ x: 30, y: 0 }, 20); g.move({ x: 60, y: 0 }, 30); g.up({ x: 60, y: 0 }, 40);
+  assert.deepStrictEqual(out.map((a) => a.type + ':' + a.phase), ['touch:down', 'touch:move', 'touch:move', 'touch:up']);
+  assert.strictEqual(out[0].x, 0);
+});
+test('live mode: plain click is still a tap', () => {
+  const out = []; const g = new Gestures((a) => out.push(a), true);
+  g.down({ x: 5, y: 5 }, 0); g.up({ x: 5, y: 5 }, 50); assert.strictEqual(out[0].type, 'tap');
+});

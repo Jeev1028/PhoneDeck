@@ -27,6 +27,8 @@ git clone -q https://github.com/appium/WebDriverAgent.git build/wda
 git -C build/wda checkout -q "$WDA_SHA"
 git -C build/wda apply --check "$PWD/patches/phonedeck-token.patch"   # fails loudly if WDA drifted
 git -C build/wda apply "$PWD/patches/phonedeck-token.patch"
+git -C build/wda apply --check "$PWD/patches/phonedeck-touch.patch"
+git -C build/wda apply "$PWD/patches/phonedeck-touch.patch"
 xcodebuild build-for-testing -project build/wda/WebDriverAgent.xcodeproj -scheme WebDriverAgentRunner \
   -destination 'generic/platform=iOS' -configuration Release -derivedDataPath build/wdadd \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""

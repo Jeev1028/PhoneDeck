@@ -43,15 +43,18 @@ function bindingToAction(b, win, cursor) {
 }
 
 class Gestures {
-  constructor(emit) { this.emit = emit; this.s = null; this.lastTap = null; }
+  constructor(emit, live = false) { this.emit = emit; this.live = live; this.s = null; this.lastTap = null; }
 
   down(p, t) { this.s = { start: p, last: p, t0: t, path: [{ ...p, t: 0 }], dragging: false, long: false }; }
 
   move(p, t) {
     const s = this.s; if (!s) return;
     s.last = p;
-    if (!s.dragging && Math.hypot(p.x - s.start.x, p.y - s.start.y) > MOVE_PX) s.dragging = true;
-    if (s.dragging) s.path.push({ ...p, t: t - s.t0 });
+    if (!s.dragging && Math.hypot(p.x - s.start.x, p.y - s.start.y) > MOVE_PX) {
+      s.dragging = true;
+      if (this.live) this.emit({ type: 'touch', phase: 'down', ...s.start });
+    }
+    if (s.dragging) { s.path.push({ ...p, t: t - s.t0 }); if (this.live) this.emit({ type: 'touch', phase: 'move', ...p }); }
   }
 
   // Call periodically (or on a timer) while pressed; fires the long-press once.
@@ -63,6 +66,7 @@ class Gestures {
   up(p, t) {
     const s = this.s; this.s = null; if (!s) return;
     if (s.long) return;
+    if (s.dragging && this.live) { this.emit({ type: 'touch', phase: 'up', ...p }); return; }
     if (s.dragging) {
       s.path.push({ ...p, t: t - s.t0 });
       const lastMove = s.path[s.path.length - 2].t, holdMs = Math.max(0, t - s.t0 - lastMove);

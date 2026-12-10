@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const M = window.PD;
 let cfg, winSize = { w: 393, h: 852 }, fps = 0, rtt = 0, trail = [], orient = 'PORTRAIT', cursor = null, lastDims = '';
-const g = new M.Gestures(act);
+const g = new M.Gestures(act, true);
 
 const toast = (t) => { $('toast').textContent = t; $('toast').style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => ($('toast').style.opacity = 0), 2500); };
 const banner = (t) => { $('banner').style.display = t ? 'block' : 'none'; $('banner').textContent = t || ''; };
@@ -10,10 +10,31 @@ let q = Promise.resolve();
 // Calls are serialised on purpose: WDA runs one touch at a time (~400 ms each), so queueing keeps gestures in order.
 const wda = (m, ...a) => (q = q.then(() => window.pd.invoke('wda', m, a)).then((r) => { if (!r.ok) toast(r.error); return r; }));
 
+// Live drag: down/up are always sent, in order; moves coalesce so only the newest position waits behind the call in flight.
+let tq = [], tbusy = false;
+function touch(a) {
+  if (a.phase === 'move') { const l = tq[tq.length - 1]; if (l && l.phase === 'move') { tq[tq.length - 1] = a; return; } }
+  tq.push(a); pump();
+}
+async function pump() {
+  if (tbusy) return; tbusy = true;
+  while (tq.length) {
+    const a = tq.shift(), r = await window.pd.invoke('wda', 'touch', [a.phase, a.x, a.y]);
+    if (!r.ok) {
+      tq = [];
+      if (/nhandled endpoint|unknown command|404/i.test(r.error)) { g.live = false; toast('Runner has no live drag - install the newest PhoneDeckRunner. Using replay drags.'); }
+      else toast(r.error);
+      window.pd.invoke('wda', 'touch', ['up', a.x, a.y]);
+    }
+  }
+  tbusy = false;
+}
+
 function act(a) {
   if (a.type === 'tap') wda('tap', a.x, a.y);
   else if (a.type === 'doubletap') wda('doubleTap', a.x, a.y);
   else if (a.type === 'longpress') wda('longPress', a.x, a.y, a.ms);
+  else if (a.type === 'touch') touch(a);
   else if (a.type === 'drag') wda('drag', a.path, a.holdMs || 0);
   else if (a.type === 'scroll') wda('scroll', a.from, a.to);
   else if (a.type === 'pinch') wda('pinch', a.x, a.y, a.scale, a.velocity);
